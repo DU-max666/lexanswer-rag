@@ -26,7 +26,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
+from pathlib import Path
 from typing import Dict, List
+
+# 兼容直接运行 python eval/run_ab_eval.py（无需先 pip install -e .）
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from corpus import load_directory, split_document
 from corpus.dedup import dedup_chunks
@@ -41,7 +46,10 @@ from serving.gateway import (
 from verify.answer_format import check_answer_format
 from verify.citation_checker import check_answer
 
-from .metrics import GoldSample, SampleScore, aggregate, score_prediction
+try:  # 模块方式：python -m eval.run_ab_eval
+    from .metrics import GoldSample, SampleScore, aggregate, score_prediction
+except ImportError:  # 脚本方式：python eval/run_ab_eval.py
+    from metrics import GoldSample, SampleScore, aggregate, score_prediction
 
 SYSTEM_PROMPT = (
     "你是律所内部法律知识助手。仅依据【检索依据】作答，"
